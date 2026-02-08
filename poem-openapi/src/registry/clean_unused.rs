@@ -5,7 +5,7 @@ use crate::registry::{Document, MetaMediaType, MetaOperation, MetaSchemaRef};
 type UsedTypes = BTreeSet<String>;
 
 impl<'a> Document<'a> {
-    fn traverse_schema(&self, used_types: &mut UsedTypes, schema_ref: &'a MetaSchemaRef) {
+    fn traverse_schema(&self, used_types: &mut UsedTypes, schema_ref: &MetaSchemaRef) {
         let schema = match schema_ref {
             MetaSchemaRef::Reference(name) => {
                 if used_types.contains(name.as_str()) {
@@ -67,6 +67,10 @@ impl<'a> Document<'a> {
 
     pub(crate) fn remove_unused_schemas(&mut self) {
         let mut used_types = UsedTypes::new();
+
+        for name in &self.registry.keep_schemas {
+            self.traverse_schema(&mut used_types, &MetaSchemaRef::Reference(name.clone()));
+        }
 
         for api in self.apis.iter() {
             for path in api.paths.iter() {

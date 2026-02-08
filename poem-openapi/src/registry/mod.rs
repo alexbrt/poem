@@ -680,11 +680,18 @@ pub struct Registry {
     pub schemas: BTreeMap<String, MetaSchema>,
     pub tags: BTreeSet<MetaTag>,
     pub security_schemes: BTreeMap<&'static str, MetaSecurityScheme>,
+    pub keep_schemas: BTreeSet<String>,
 }
 
 impl Registry {
     pub fn new() -> Self {
         Default::default()
+    }
+
+    pub fn add_keep_type<T: Type>(&mut self) {
+        if let MetaSchemaRef::Reference(name) = T::schema_ref() {
+            self.keep_schemas.insert(name);
+        }
     }
 
     pub fn create_schema<T, F>(&mut self, name: String, f: F)
